@@ -117,10 +117,13 @@ jobs:
 
       - name: 打包 exe
         run: |
+          # 2233/ 版权素材为可选：文件缺失时降级为无图标 + 默认灰底壁纸，打包不中断
+          ICON_ARGS=""
+          [ -f "2233/icon.ico" ] && ICON_ARGS="$ICON_ARGS --icon 2233/icon.ico"
+          [ -f "2233/1920x1080.jpg" ] && ICON_ARGS="$ICON_ARGS --add-data 2233/1920x1080.jpg;assets"
           python -m PyInstaller --onefile --windowed --noconfirm \
             --name "号海捞珍-${{ needs.version.outputs.version }}" \
-            --icon "2233/icon.ico" \
-            --add-data "2233/1920x1080.jpg;assets" \
+            $ICON_ARGS \
             bili_hunter_gui.py 2>&1 | tee pyinstaller.log
           exit ${PIPESTATUS[0]}
         env:
